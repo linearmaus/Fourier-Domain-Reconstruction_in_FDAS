@@ -29,7 +29,7 @@ Basically the method is doing such thing:
 ### `_mad_snr_estimator(profile)`
 **using`from myfuncs import _mad_snr_estimator` to import.**
 **function to estimate the profile S/N**. `profile` is the 1-D array of profile.
-**returns an 1D array of normalized profile at the same size.**
+**returns a tuple `(prof_norm, peak_snr)`: the normalized profile (same size as the input) and its peak S/N.**
 
 ### `_signal_generate_jerk(tsamp, duration, f0, f1, f2, duty_cycle, begin_phase, mode)`
 **using`from myfuncs import _signal_generate_jerk` to import.**
@@ -191,7 +191,7 @@ The main loop is below:
 ```python
 ...
 for idx in range(search_steps):
-    prof_raw = _chirp_recon(spectrum, df, f0_candidate=trial_freqs[idx], 0, n_harm, ker_half_len, phase_bin_num)
+    prof_raw = _chirp_recon(spectrum, df, f0=trial_freqs[idx], f1=0, n_harm=n_harm, ker_half_len=ker_half_len, phase_bin_num=phase_bin_num)
     prof_norm, snr = _mad_snr_estimator(prof_raw)
     if snr > best_snr:
         best_snr = snr
@@ -236,7 +236,7 @@ def __conj_template_sinc(q_k):
     # protection, for f1_shift < 1e-12
     # generate the sinc(x) template- also conj
     
-    return np.sinc(q_k) )
+    return np.sinc(q_k)
 ```
 And next process is to calculate the spectrum part which is used to do inner product with template. there will meet with [ailase](#ailse-correction). The code is in that part, too.
 Remember to use `np.round()` to calculate the index of centerbin, to better deal with the sub-bin offsets.
